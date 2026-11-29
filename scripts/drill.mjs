@@ -8,8 +8,8 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { parseArgs } from 'node:util';
 
-// Same defaults as skills/mock-recall-drill/SKILL.md (LOT ZERO demo tenant finished lots, then the patient-zero raw lot).
-const DEFAULT_LOTS = ['TLC-CSK-0931', 'TLC-GDK-0644', 'TLC-SRM-0277', 'TLC-ROM-0412'];
+// Same defaults as skills/mock-recall-drill/SKILL.md (lots that reach stores in the demo seed).
+const DEFAULT_LOTS = ['TLC-ROM-0412', 'TLC-CSK-4390', 'TLC-SRM-5268', 'TLC-GDK-3089'];
 
 const { values: o } = parseArgs({ options: {
   server: { type: 'string' }, url: { type: 'string' }, lot: { type: 'string' }, lots: { type: 'string' },
@@ -74,7 +74,7 @@ const suppliers = await Promise.all(partnerIds.map(async (partnerId) => {
 await client.close();
 
 const t = trace?.data;
-const fwd = (t?.locations ?? []).filter((l) => l.side === 'forward');
+const fwd = (t?.locations ?? []).filter((l) => l.side !== 'back');
 const byKind = {};
 for (const g of gapList) byKind[g.kind] = (byKind[g.kind] ?? 0) + 1;
 const report = {
@@ -83,7 +83,7 @@ const report = {
   timeToTrace: t ? { engineMs: t.durationMs, wallMs: trace.wallMs, truncated: t.truncated } : null,
   trace: t ? {
     lots: t.lots.length, locations: t.locations.length, affectedLocations: fwd.length,
-    lotTlcs: t.lots.map((l) => l.tlc), locationNames: t.locations.map((l) => `${l.name}${l.side === 'forward' ? ' (affected)' : ''}`),
+    lotTlcs: t.lots.map((l) => l.tlc), locationNames: t.locations.map((l) => `${l.name}${l.side !== 'back' ? ' (affected)' : ''}`),
     massBalanceFlags: (t.massBalance ?? []).filter((r) => r.flagged).length,
   } : null,
   scopeShrink: scope?.data ? { windowDays: scope.data.windowDays, lotLevel: scope.data.lotLevel, skuLevel: scope.data.skuLevel, shrinkPct: scope.data.shrinkPct } : null,
@@ -101,7 +101,7 @@ const md = [
   '## Time to trace',
   t ? `- Engine \`durationMs\`: **${t.durationMs} ms** (trace_lot, direction both)\n- Wall-clock round trip: ${trace.wallMs} ms\n- Truncated: ${t.truncated}` : '- FAILED (see Failures)', '',
   '## Affected',
-  t ? `- Lots: ${report.trace.lots} (${report.trace.lotTlcs.join(', ')})\n- Locations: ${report.trace.locations}, of which forward/affected: ${report.trace.affectedLocations}\n- Locations: ${report.trace.locationNames.join('; ')}\n- Mass-balance flags: ${report.trace.massBalanceFlags}` : '- not available', '',
+  t ? `- Lots: ${report.trace.lots} (${report.trace.lotTlcs.join(', ')})\n- Locations: ${report.trace.locations}, of which affected (root or forward side): ${report.trace.affectedLocations}\n- Locations: ${report.trace.locationNames.join('; ')}\n- Mass-balance flags: ${report.trace.massBalanceFlags}` : '- not available', '',
   '## Scope shrink',
   scope?.data ? `- Window ${scope.data.windowDays} d: lot-level ${scope.data.lotLevel.lbs} lb / ${scope.data.lotLevel.stores} stores vs SKU-level ${scope.data.skuLevel.lbs} lb / ${scope.data.skuLevel.stores} stores\n- Shrink: ${scope.data.shrinkPct.toFixed?.(1) ?? scope.data.shrinkPct}%` : '- FAILED (see Failures)', '',
   '## Files',

@@ -10,7 +10,7 @@ always: false
 Goal: prove, with measured numbers, how fast this operation can trace a finished lot both ways and hand over an FDA sortable spreadsheet. Same logic as `scripts/drill.mjs` in this app.
 
 ## 1. Pick the lot (deterministic rotation)
-- Candidates: the configured finished-lot list. Default for the LOT ZERO demo tenant, in this order: `TLC-CSK-0931`, `TLC-GDK-0644`, `TLC-SRM-0277`, `TLC-ROM-0412`.
+- Candidates: the configured finished-lot list. Default for the LOT ZERO demo tenant, in this order: `TLC-ROM-0412`, `TLC-CSK-4390`, `TLC-SRM-5268`, `TLC-GDK-3089` (each verified to reach stores).
 - Index = ISO week number of today modulo the list length. If memory holds the last drilled lot, never repeat it; take the next in the list.
 - Say which lot and why.
 
@@ -29,6 +29,6 @@ Goal: prove, with measured numbers, how fast this operation can trace a finished
 - `list_data_gaps {}`: record the count and the kinds (orphan_lot, missing_kde, no_upstream_events, missing_ship, mass_balance).
 
 ## 6. Report
-Write a Markdown report with: lot and rotation reason; time-to-trace (engine ms, wall ms); affected lots (count and TLCs) and locations (count and names, forward side flagged affected); mass-balance flags; scope shrink; export files with row/event counts and generation time; gaps by kind with their messages; and a "Failures" section. Anything that failed or was skipped is stated plainly there, with the tool name and error text; write "none" only if every call succeeded.
+Write a Markdown report with: lot and rotation reason; time-to-trace (engine ms, wall ms); affected lots (count and TLCs) and locations (count and names, root and forward sides are affected, back side is source candidates); mass-balance flags; scope shrink; export files with row/event counts and generation time; gaps by kind with their messages; and a "Failures" section. Anything that failed or was skipped is stated plainly there, with the tool name and error text; write "none" only if every call succeeded.
 
 Copy every number from tool results. Never estimate. Save a one-line summary to memory. Do not send the report anywhere.

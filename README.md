@@ -48,36 +48,34 @@ node scripts/drill.mjs --url https://<host>/api/mcp                             
 
 Options: `--lot TLC-...` (skip rotation), `--lots a,b,c`, `--week N`, `--window-days 3`, `--json-only`. Exit code 1 if any tool call failed.
 
-The lot rotation is deterministic: ISO week number modulo the candidate list (default: the demo tenant's `TLC-CSK-0931`, `TLC-GDK-0644`, `TLC-SRM-0277`, `TLC-ROM-0412`). There is no list-lots tool, so change the list in the skill or pass `--lots`.
+The lot rotation is deterministic: ISO week number modulo the candidate list (default: `TLC-ROM-0412`, `TLC-CSK-4390`, `TLC-SRM-5268`, `TLC-GDK-3089`, each checked to reach stores in the demo seed). There is no list-lots tool, so change the list in the skill or pass `--lots`.
 
 ## Sample drill report
 
-Produced 2026-11-30 (local time; generated 2026-11-29T23:03Z) by `node scripts/drill.mjs --server <lot-zero>/packages/mcp-server/dist/index.js --week 49` against the main repo's seed tenant over stdio. Real tool output, copied unedited. The drill CLI ran on the `lotzero-mcp` build that existed at that moment; the first run an hour earlier had three tools unimplemented and reported them under Failures, which is the behaviour the report promises.
+Produced 2026-11-30 (generated 2026-11-29T23:04Z UTC) by `node scripts/drill.mjs --server <lot-zero>/packages/mcp-server/dist/index.js --lot TLC-ROM-0412` against the main repo's seed tenant over stdio. Real tool output, copied unedited.
 
-Note: this lot's trace reached only 4 lots and no forward locations (the seed has no downstream events for the finished kit lots), so lot-level scope is 0 lb and the shrink reads 100%. That is the engine's answer for this lot, not a bug in the drill; `--lot TLC-ROM-0412` gives the patient-zero trace.
-
-> # Mock-recall drill: TLC-GDK-0644
+> # Mock-recall drill: TLC-ROM-0412
 >
-> Generated 2026-11-29T23:03:47.491Z. Lot chosen by: ISO week 49 mod 4 of [TLC-CSK-0931, TLC-GDK-0644, TLC-SRM-0277, TLC-ROM-0412].
+> Generated 2026-11-29T23:04:55.431Z. Lot chosen by: given with --lot.
 >
 > ## Time to trace
-> - Engine `durationMs`: **22.6 ms** (trace_lot, direction both)
-> - Wall-clock round trip: 74 ms
+> - Engine `durationMs`: **29.71 ms** (trace_lot, direction both)
+> - Wall-clock round trip: 91 ms
 > - Truncated: false
 >
 > ## Affected
-> - Lots: 4 (TLC-GDK-0644, TLC-CAR-7073, TLC-GRL-0990, TLC-ROM-0412)
-> - Locations: 4, of which forward/affected: 0
-> - Locations: Ashgrove Farm; Marrow Field; Coldharbour Cooling; Hollow Creek Plant 1
+> - Lots: 7 (TLC-ROM-0412, TLC-CSK-0931, TLC-CSK-4390, TLC-GDK-0644, TLC-GDK-3089, TLC-SRM-0277, TLC-SRM-5268)
+> - Locations: 30, of which affected (root or forward side): 30
+> - Locations: Marrow Field (affected); Coldharbour Cooling (affected); Hollow Creek Plant 1 (affected); Northgate DC (affected); Southmere DC (affected); Lantern Market #01 (affected); Lantern Market #02 (affected); Lantern Market #03 (affected); Lantern Market #06 (affected); Lantern Market #08 (affected); Lantern Market #09 (affected); Lantern Market #11 (affected); Lantern Market #12 (affected); Lantern Market #13 (affected); Lantern Market #14 (affected); Lantern Market #15 (affected); Lantern Market #16 (affected); Lantern Market #20 (affected); Lantern Market #25 (affected); Lantern Market #26 (affected); Lantern Market #27 (affected); Lantern Market #29 (affected); Lantern Market #30 (affected); Lantern Market #31 (affected); Lantern Market #33 (affected); Lantern Market #35 (affected); Lantern Market #37 (affected); Lantern Market #38 (affected); Lantern Market #39 (affected); Lantern Market #40 (affected)
 > - Mass-balance flags: 1
 >
 > ## Scope shrink
-> - Window 3 d: lot-level 0 lb / 0 stores vs SKU-level 42210 lb / 40 stores
-> - Shrink: 100.0%
+> - Window 3 d: lot-level 2544 lb / 25 stores vs SKU-level 76704 lb / 40 stores
+> - Shrink: 96.7%
 >
 > ## Files
-> - FDA sheet (xlsx): lotzero_fda_TLC-GDK-0644_20261129T230347Z.xlsx, 18 rows, 46.48 ms
-> - EPCIS: 15 events, 8.91 ms
+> - FDA sheet (xlsx): lotzero_fda_TLC-ROM-0412_20261129T230455Z.xlsx, 78 rows, 76.61 ms
+> - EPCIS: 72 events, 8.82 ms
 >
 > ## Data gaps
 > - Total: 53 (orphan_lot: 1, missing_ship: 2, no_upstream_events: 49, mass_balance: 1)
