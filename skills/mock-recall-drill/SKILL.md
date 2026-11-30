@@ -34,11 +34,11 @@ Write a Markdown report with: lot and rotation reason; time-to-trace (engine ms,
 Copy every number from tool results. Never estimate. Save a one-line summary to memory. Do not send the report anywhere.
 
 ## 7. Record line (the dashboard reads this)
-When the drill runs from the weekly cron, the last line of your final reply is this single line, with nothing after it (no sign-off, no code fence):
+When the drill runs from the weekly cron, the final reply contains no URLs at all (the export file links belong in the report you save to memory), and its last line is this single line, with nothing after it (no sign-off, no code fence):
 
 `LZ-DRILL1|<tlc>|<engineMs>|<lots>|<locations>|<shrinkPct>|<gaps>|<ok|failed>`
 
 - `tlc`: the lot drilled. `engineMs`: the `durationMs` from `trace_lot`. `lots` and `locations`: the counts from `trace_lot`. `shrinkPct`: from `scope_shrink`. `gaps`: the total from `list_data_gaps`.
 - Plain numbers copied from the tool results, no units, no thousands separators.
 - A number whose tool call failed is written `-`. Write `failed` as the last field if any call failed, else `ok`.
-- Keep the line under 100 characters. Crew cuts a cron run's summary to a short length and keeps the end of the final line, so a longer line loses its start.
+- Keep the line under 100 characters, and keep every URL out of the final reply. Crew cuts a cron run's summary (default 200 characters) and keeps whole URLs before the end of the final line, so with URLs in the reply the line can lose its `LZ-DRILL1` tag and the dashboard drops the run.

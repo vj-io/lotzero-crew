@@ -30,13 +30,13 @@
       "name": "weekly-mock-recall-drill",
       "cron_expr": "0 7 * * 1",
       "agent": "recall-warden",
-      "message": "Run the weekly mock-recall drill now using the mock-recall-drill skill, then the supplier check using the supplier-gap-check skill. Save the report to memory. End your final reply with the single record line from step 7 of the mock-recall-drill skill (LZ-DRILL1|...), nothing after it."
+      "message": "Run the weekly mock-recall drill now using the mock-recall-drill skill, then the supplier check using the supplier-gap-check skill. Save the report to memory. Put every link and export URL in the report you save to memory, and none in your final reply. End your final reply with the single record line from step 7 of the mock-recall-drill skill (LZ-DRILL1|...), as its last line."
     },
     {
       "name": "daily-radar-watch",
       "cron_expr": "0 8 * * *",
       "agent": "recall-warden",
-      "message": "Run the radar watch: call openfda_search for reports since your last check (see memory), compare against our partners and products, and for any possible match run a real trace and draft a notice with the draft-recall-notice skill. Draft only. End your final reply with the single record line LZ-RADAR1|<newReports>|<matches>|<ok or failed> (newReports: how many new openFDA reports you found, matches: how many possible matches you traced; numbers copied from tool results, - if unknown, nothing after the line)."
+      "message": "Run the radar watch: call openfda_search for reports since your last check (see memory), compare against our partners and products, and for any possible match run a real trace and draft a notice with the draft-recall-notice skill. Draft only. Put every link and URL in the notice drafts and the report you save to memory, and none in your final reply. End your final reply with the single record line LZ-RADAR1|<newReports>|<matches>|<ok or failed> as its last line (newReports: how many new openFDA reports you found, matches: how many possible matches you traced; numbers copied from tool results, - if unknown)."
     }
   ],
   "ui": {
