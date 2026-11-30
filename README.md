@@ -11,7 +11,7 @@ kirocrew app install https://github.com/vj-io/lotzero-crew   # or a local path
 kirocrew app enable lotzero-crew
 ```
 
-Install runs `setup.onInstall` (`cd ui && npm install && npm run build`); the built `ui/dist/` is also committed. Third-party apps are disabled until you enable them, and enabling shows Crew's trust dialog. Enabling registers the two crons.
+The built `ui/dist/` is committed, so install runs no shell code (Kiro Crew 0.13.1 blocks a third-party app's manifest shell steps until the app is trusted). Third-party apps are disabled until you trust and enable them in the dashboard (App Store → LOT ZERO · Recall Warden → Enable); enabling registers the two crons. Rebuild the UI yourself with `cd ui && npm install && npm run build` after changing it.
 
 ## Configure the MCP connection
 
@@ -21,7 +21,7 @@ Crew's relative-path resolution for `mcpServers` args is unverified, so use an a
 # (a) stdio, local build of the main repo (pnpm --filter @lotzero/mcp-server build first)
 node scripts/configure.mjs /abs/path/to/lot-zero/packages/mcp-server/dist/index.js
 # (b) remote, the deployed app's Streamable HTTP endpoint
-node scripts/configure.mjs --url https://<host>/api/mcp
+node scripts/configure.mjs --url https://lot-zero.onrender.com/api/mcp   # the default in app.json: the live LOT ZERO deployment
 ```
 
 The remote form writes `"mcpServers": {"lotzero": {"url": "..."}}`. The manifest docs list `url` as a valid `mcpServers` field, and the MCP-tools page says remote servers are supported, but neither says the transport is Streamable HTTP, so (b) is unverified against Crew. Re-run `kirocrew app update lotzero-crew` (or reinstall) after changing `app.json`, then validate with `node scripts/validate-manifest.mjs`.

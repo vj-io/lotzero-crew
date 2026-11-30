@@ -5,14 +5,24 @@
   "description": "Weekly mock-recall drills, parallel supplier data-gap checks and an openFDA radar watch for a food-safety QA manager, built on the lotzero-mcp traceability tools. Drafts only: it never sends or files anything.",
   "author": "LOT ZERO contributors",
   "license": "MIT",
-  "tags": ["food-safety", "traceability", "fsma-204", "recall"],
-  "agents": ["agents/recall-warden.json", "agents/supplier-worker.json"],
-  "skills": ["skills/mock-recall-drill", "skills/supplier-gap-check", "skills/draft-recall-notice"],
+  "tags": [
+    "food-safety",
+    "traceability",
+    "fsma-204",
+    "recall"
+  ],
+  "agents": [
+    "agents/recall-warden.json",
+    "agents/supplier-worker.json"
+  ],
+  "skills": [
+    "skills/mock-recall-drill",
+    "skills/supplier-gap-check",
+    "skills/draft-recall-notice"
+  ],
   "mcpServers": {
     "lotzero": {
-      "command": "node",
-      "args": ["/ABSOLUTE/PATH/TO/lot-zero/packages/mcp-server/dist/index.js"],
-      "env": {}
+      "url": "https://lot-zero.onrender.com/api/mcp"
     }
   },
   "crons": [
@@ -32,17 +42,27 @@
   "ui": {
     "entry": "dist/index.mjs",
     "pages": [
-      { "route": "/apps/lotzero-crew", "label": "Recall Warden", "icon": "ShieldCheck" }
+      {
+        "route": "/apps/lotzero-crew",
+        "label": "Recall Warden",
+        "icon": "ShieldCheck"
+      }
     ],
-    "sidebar": { "section": "Apps", "order": 10 }
+    "sidebar": {
+      "section": "Apps",
+      "order": 10
+    }
   },
   "permissions": {
-    "api": ["/api/crons", "/api/status", "/api/apps/lotzero-crew"],
-    "events": ["notification"],
-    "memory": "app-scoped"
-  },
-  "setup": {
-    "onInstall": "cd ui && npm install --no-audit --no-fund && npm run build",
-    "onUpdate": "cd ui && npm install --no-audit --no-fund && npm run build"
+    "api": [
+      "/api/crons",
+      "/api/status",
+      "/api/apps/lotzero-crew"
+    ],
+    "events": [
+      "notification"
+    ],
+    "memory": "app-scoped",
+    "cron": true
   }
 }

@@ -62,6 +62,8 @@ for (const [i, c] of (m.crons ?? []).entries()) {
   if (c.agent && !(m.agents ?? []).some((p) => p.endsWith(`/${c.agent}.json`))) err(`crons[${i}].agent "${c.agent}" is not in agents[]`);
 }
 if (m.permissions?.memory !== undefined && !['', 'app-scoped', 'shared'].includes(m.permissions.memory)) err('permissions.memory must be "", "app-scoped" or "shared"');
+// Kiro Crew 0.13.1 refuses an app that declares crons without permissions.cron (observed on install).
+if (Array.isArray(m.crons) && m.crons.length > 0 && m.permissions?.cron !== true) err('crons are declared, so permissions.cron must be true');
 if (m.permissions?.api && !m.permissions.api.every((p) => typeof p === 'string' && p.startsWith('/'))) err('permissions.api entries must be path prefixes starting with /');
 
 // Local extras: agent files parse and carry the fields used in the docs example.
