@@ -34,7 +34,46 @@ The remote form writes `"mcpServers": {"lotzero": {"url": "..."}}`. The manifest
 - **MCP tools**: `lotzero` server exposing `trace_lot`, `scope_shrink`, `export_fda_sheet`, `export_epcis`, `list_data_gaps`, `openfda_search`, `ingest_edi`.
 - **Skills**: `mock-recall-drill`, `supplier-gap-check`, `draft-recall-notice` (directories with `SKILL.md`, trigger words).
 - **App-scoped memory**: `permissions.memory: "app-scoped"`; the Warden saves each run's summary to rotate lots and avoid re-reporting gaps.
-- **Dashboard**: React page at `/apps/lotzero-crew` (drill history, time-to-trace trend, gaps by partner, last radar check).
+- **Dashboard**: React page at `/apps/lotzero-crew` (drill history, time-to-trace trend, last radar check). See "Dashboard data" below.
+
+## Dashboard data
+
+The page at `/apps/lotzero-crew` reads only what Crew's app API supports. `permissions.api` lists one prefix, `/api/crons`, which covers both calls below.
+
+| Item on the page | Where it comes from |
+|---|---|
+| Drill history table, last drill, time-to-trace trend | `GET /api/crons` finds the job `lotzero-crew/weekly-mock-recall-drill`; `GET /api/crons/history?job_id=<id>&limit=50` lists its runs. Each run's `summary` ends with a drill record line (below). The run time is the run's `started_at`. |
+| Last radar check | The same two calls for `lotzero-crew/daily-radar-watch`: latest run time and status, plus the radar record line when present. |
+| Job not registered, next scheduled run | `GET /api/crons` (`next_run_ts`, `last_error`). |
+
+Citations:
+- `GET /api/crons`: [SDK / API reference, "Cron jobs"](https://kiro.dev/docs/crew/apps/sdk.md) (`listCrons()`), and [Manifest reference, "Permissions"](https://kiro.dev/docs/crew/apps/manifest.md) (`permissions.api`, enforced today). Response shape `{ "jobs": [...] }`, one row per job with `id`, `name`, `app`, `last_run_ts`, `next_run_ts`, `last_error`: KiroCrew `src/kiro_crew/dashboard/handlers/cron_board.py` (`_jobs_response`) at commit `4889ed556a9f0b8b43b15ed3b4f0509329efc6f1`. For an app token the list holds only that app's own jobs, and a manifest cron is named `<app>/<cron name>` (`src/kiro_crew/apps/bridges_crons.py`, same commit).
+- `GET /api/crons/history`: not in the docs. Confirmed in KiroCrew `src/kiro_crew/dashboard/server_runtime/mcp_routes.py` (route), `src/kiro_crew/dashboard/handlers/cron_runs.py` (`api_cron_history_all`: `{ "runs": [...], "total": n }`, an app sees only runs of its own jobs) and `src/kiro_crew/cron_history.py` (`CronRunRecord`: `run_id`, `started_at` in epoch seconds, `status`, `summary`), all at the same commit.
+- `permissions.api`, `crons`, `ui.pages`: [Manifest reference](https://kiro.dev/docs/crew/apps/manifest.md), sections "Permissions", "Scheduling / crons", "Frontend UI". `useAppApi()` and its scoping: [SDK / API reference, "Dashboard UI - App SDK hooks"](https://kiro.dev/docs/crew/apps/sdk.md). The error's `status` field: KiroCrew `website/src/app-sdk/scopedApi.ts` (`AppApiError`), same commit.
+
+### Why not memory
+
+The drill history and radar results are also saved to app-scoped memory by the Warden, but the page does not read that memory. [Memory](https://kiro.dev/docs/crew/features/memory.md) describes no route a dashboard page can call, and in the KiroCrew source at the commit above `permissions.memory` is only shown in the install dialog (`src/kiro_crew/apps/permissions.py`). The `/api/memory/*` routes serve Crew's shared stores, not a per-app one, so reading them would be a guess about shape and would expose more than this app wrote. Instead the same run result that goes to memory also carries a record line, and the page reads that.
+
+### Record lines (the shape the Warden must write)
+
+The last line of the final reply of each scheduled run, nothing after it:
+
+```
+LZ-DRILL1|<tlc>|<engineMs>|<lots>|<locations>|<shrinkPct>|<gaps>|<ok|failed>
+LZ-RADAR1|<newReports>|<matches>|<ok|failed>
+```
+
+Numbers are plain, copied from tool results. A number whose tool call failed is `-` (shown as n/a); `failed` as the last field marks a run where any call failed. Crew cuts a run's `summary` (default 200 characters, setting `cron_history.cron_summary_cap`) but keeps the end of the final line, so keep the line under 100 characters. This is written into the cron messages in `app.json`, rule 7 of `agents/recall-warden.json` and step 7 of `skills/mock-recall-drill/SKILL.md`. The parser is `ui/src/records.ts`; a line it cannot parse is ignored and counted as "no record".
+
+### Limits
+
+- Only scheduled runs appear. A drill started in chat is not a cron run, so it is not listed. To fill the page, start `lotzero-crew/weekly-mock-recall-drill` from Crew's Schedule page, or wait for Monday 07:00.
+- History is the newest 50 runs Crew still keeps (Crew caps stored runs per job, `_MAX_RECORDS_PER_JOB = 100` in `cron_history.py`).
+- Runs from before version 0.2.0 have no record line, so they are not listed. The page says so.
+- The page shows lot, time, counts, shrink and gap totals only. The old "open gaps by partner" table and per-run lot or location names are gone: they do not fit in a 100-character line, and there is no source for them.
+- Crons are registered when the app is enabled. After updating to 0.2.0, disable and enable the app so the new cron messages take effect.
+- The page is read-only. It sends and files nothing.
 
 ## Try the drill without Crew
 
@@ -90,13 +129,13 @@ Produced 2026-11-30 (generated 2026-11-29T23:04Z UTC) by `node scripts/drill.mjs
 Verified on this machine:
 - `node scripts/validate-manifest.mjs` passes against the documented install rules (name regex, semver, required fields, relative in-root paths, cron shape, skills have `SKILL.md`, agent files parse). It also fails on a deliberately broken manifest, so it can fail.
 - `cd ui && npm run build` produces `ui/dist/index.mjs` with `react`, `react-dom`, `react/jsx-runtime`, `lucide-react` and `@kirocrew/app-sdk*` left external.
-- The dashboard component renders in a plain Vite harness (`cd ui && npm run harness`) with the SDK mocked. That preview uses mock data and says nothing about real drills.
+- The dashboard component renders in a plain Vite harness (`cd ui && npm run harness`) with the SDK mocked; `?scenario=sample|empty|norecord|unregistered|error|forbidden` picks the mock data. That preview says nothing about real drills.
 - `scripts/drill.mjs` ran end to end against the real `lotzero-mcp` stdio build (exit 0, all five tool calls plus per-partner `list_data_gaps` succeeded). It was not run over HTTP (`--url`) and `ingest_edi` / `openfda_search` are not exercised by it.
 
 Needs a live Crew run (not installed here, nothing below is verified):
 - That Crew accepts this manifest (`ui.entry` is written relative to `ui/`, following the docs' examples) and loads the agents' `@lotzero` and `@kirocrew-core` tool selectors; the docs only show `@kirocrew-core`.
 - The cron-fired agent turns, the parallel `supplier-worker` fan-out (`spawn_run` parameters are not fully documented) and memory saves.
-- The dashboard data source: the page reads `GET /api/apps/lotzero-crew/state`, which this app does not serve (no backend ships). Without it the page shows a "no history source" message and points to the Warden's memory. Drill history is therefore not yet visible in the UI; a small backend, or a documented memory read API, is needed.
+- The dashboard data source (see "Dashboard data"): the routes and response shapes were read from the KiroCrew source, not exercised against a running gateway. Whether Crew keeps a cron run's `summary` as the agent's final reply, and its default 200-character cut, is read from source only.
 - The SDK components' exact props (`Card`, `CardTitle`, `Btn`) are typed from the docs' example only.
 
 ## Docs this was built against (checked 2026-11-30)
