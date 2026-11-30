@@ -31,7 +31,7 @@ The remote form writes `"mcpServers": {"lotzero": {"url": "..."}}`. Verified in 
 - **App**: `app.json` bundles 2 agents, 3 skills, the MCP server, 2 crons and a dashboard page.
 - **Cron schedule**: `weekly-mock-recall-drill` (Mondays 07:00) and `daily-radar-watch` (08:00 daily), both routed to the `recall-warden` agent.
 - **Parallel subagents**: the `supplier-gap-check` skill has the Warden spawn one `supplier-worker` per trading partner through `@kirocrew-core` and consolidate their replies.
-- **MCP tools**: `lotzero` server exposing `trace_lot`, `scope_shrink`, `export_fda_sheet`, `export_epcis`, `list_data_gaps`, `openfda_search`, `ingest_edi`.
+- **MCP tools**: `lotzero` server exposing `trace_lot`, `scope_shrink`, `export_fda_sheet`, `export_epcis`, `list_data_gaps`, `openfda_search`, `ingest_edi`, `hold_lists` (8 tools, the same server Kiro and the LOT ZERO app use).
 - **Skills**: `mock-recall-drill`, `supplier-gap-check`, `draft-recall-notice` (directories with `SKILL.md`, trigger words).
 - **Memory**: the Warden saves each run's one-line summary with `kirocrew-core` `learn_add` (Crew's lesson store) and reads it back with `memory_recall`. `permissions.memory: "app-scoped"` is declared but, in Crew 0.13.1, only shown in the install dialog.
 - **Approvals**: the four read-only trace tools are pre-approved through the agent's `allowedTools`; exports, `resource_status`, worker spawns, `memory_recall` and `learn_add` go through the owner's approval bell (an unanswered approval in a cron run is denied after 180 s). Skills are mapped as `skill://` resources on the namespaced path.
