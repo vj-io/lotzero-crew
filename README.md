@@ -2,12 +2,12 @@
 
 A Kiro Crew app for a food-safety QA manager: a weekly mock-recall drill, a parallel supplier data-gap check and a daily openFDA radar watch, all running on the `lotzero-mcp` traceability tools. It never sends or files anything; every outward action is a draft for a human.
 
-Main project: LOT ZERO, `<link to the main repo: add before submission>`.
+Main project: [LOT ZERO](https://github.com/vj-io/lot-zero) — Find Patient Zero. Exorcise the recall. (Kiroween 2026, Frankenstein.)
 
 ## Install (one command, then enable)
 
 ```bash
-kirocrew app install <path-to-this-repo or git URL>
+kirocrew app install https://github.com/vj-io/lotzero-crew   # or a local path
 kirocrew app enable lotzero-crew
 ```
 
