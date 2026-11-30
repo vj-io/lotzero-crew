@@ -139,10 +139,12 @@ Verified in a live Kiro Crew 0.13.1 gateway (macOS, 30 Nov 2026), app installed 
 - Weekly drill, triggered with `kirocrew cron trigger` at 14:19 IST, lot TLC-ROM-0412: `trace_lot` 48.18 ms; lot-level recall 2,544 lb at 25 stores vs a SKU-level recall of 76,704 lb at 40 stores (96.68 % less); 54 data gaps; 3.17 credits. It exposed three bugs (dangling `@lotzero` ref, skills not mapped, no named memory tool), fixed in this repo with Kiro (`docs/kiro-evidence/01-crew-runtime.md`).
 - After the fix, 14:41 IST, lot TLC-CSK-4390 picked by ISO-week rotation: the skill read and `trace_lot` (81.86 ms, 2 lots, 20 locations), `scope_shrink` (990 lb at 15 stores vs 15,111 lb at 40, 93.45 %) and `list_data_gaps` (54) ran with no approval prompt; `export_fda_sheet` and `export_epcis` waited for the owner and were auto-denied after 180 s.
 
+- With the owner approving the gated calls in the dashboard bell (19:12 IST), the full drill ran end to end, lot TLC-CSK-4390: `trace_lot` 301.57 ms; FDA sheet (xlsx) 47 rows in 1,184.84 ms; EPCIS 42 events in 91.25 ms; `resource_status` ("posture is ample"), then two `supplier-worker` sub-agents in parallel (Coldharbour Cooling 2 gaps, Fernhollow Root Co. 49); `memory_recall`, then `learn_add` saved the summary ("Lesson saved"); the reply ended with `LZ-DRILL1|TLC-CSK-4390|301.57|2|19|93.44848123883264|54|ok`. Screenshot: `docs/kiro-evidence/02-full-drill-approved.png`.
+- The dashboard page read that run from `/api/crons/history` and shows it as the last drill and the first history row; the daily radar watch (triggered at 19:13 IST) shows "status success. 0 new report(s), 0 possible match(es)". Screenshot: `docs/kiro-evidence/03-dashboard-live.png`.
+
 Still to verify in a live gateway:
-- The parallel `supplier-worker` fan-out and the `learn_add` save (both wait for the owner's approval, by Crew's design for host-managed tools).
-- The dashboard page reading real cron history (`/api/crons/history`) and the `LZ-DRILL1` record line; the routes were read from the KiroCrew source and exercised only in the harness.
-- The SDK components' exact props (`Card`, `CardTitle`, `Btn`) are typed from the docs' example only.
+- The SDK components' exact props (`Card`, `CardTitle`, `Btn`) are typed from the docs' example only (they render, but the types are not checked against the SDK).
+- The time-to-trace trend needs a second scheduled drill.
 
 ## Docs this was built against (checked 2026-11-30)
 
