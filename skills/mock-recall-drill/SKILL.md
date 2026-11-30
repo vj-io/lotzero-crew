@@ -34,3 +34,13 @@ Goal: prove, with measured numbers, how fast this operation can trace a finished
 Write a Markdown report with: lot and rotation reason; time-to-trace (engine ms, wall ms); affected lots (count and TLCs) and locations (count and names, root and forward sides are affected, back side is source candidates); mass-balance flags; scope shrink; export files with row/event counts and generation time (or "waiting for owner approval" if the export call did not return); gaps by kind with their messages; and a "Failures" section. Anything that failed or was skipped is stated plainly there, with the tool name and error text; write "none" only if every call succeeded.
 
 Copy every number from tool results. Never estimate. Last, after the exports and the supplier check: call memory_recall and say whether last week's lot matches this one, then save a one-line summary with the kirocrew-core learn_add tool (both need owner approval; write "waiting for owner approval" if they do not return). Do not send the report anywhere.
+
+## 7. Record line (the dashboard reads this)
+When the drill runs from the weekly cron, the final reply contains no URLs at all (the export file links belong in the report you save to memory), and its last line is this single line, with nothing after it (no sign-off, no code fence):
+
+`LZ-DRILL1|<tlc>|<engineMs>|<lots>|<locations>|<shrinkPct>|<gaps>|<ok|failed>`
+
+- `tlc`: the lot drilled. `engineMs`: the `durationMs` from `trace_lot`. `lots` and `locations`: the counts from `trace_lot`. `shrinkPct`: from `scope_shrink`. `gaps`: the total from `list_data_gaps`.
+- Plain numbers copied from the tool results, no units, no thousands separators.
+- A number whose tool call failed is written `-`. Write `failed` as the last field if any call failed, else `ok`.
+- Keep the line under 100 characters, and keep every URL out of the final reply. Crew cuts a cron run's summary (default 200 characters) and keeps whole URLs before the end of the final line, so with URLs in the reply the line can lose its `LZ-DRILL1` tag and the dashboard drops the run.
